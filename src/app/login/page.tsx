@@ -31,13 +31,11 @@ export default function LoginPage() {
       const result = await signIn('credentials', {
         email: formData.email,
         password: formData.password,
-        redirect: false,
+        callbackUrl: '/admin',
       });
 
       if (result?.error) {
         setError('Invalid email or password');
-      } else {
-        router.push('/admin');
       }
     } catch (err) {
       setError('An error occurred. Please try again.');
