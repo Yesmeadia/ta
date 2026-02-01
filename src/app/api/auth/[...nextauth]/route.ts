@@ -13,10 +13,11 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          return null;
+          throw new Error('Please enter email and password');
         }
 
         try {
+          console.log('Attempting authorize with:', credentials.email);
           const userCredential = await signInWithEmailAndPassword(
             auth,
             credentials.email,
@@ -24,15 +25,17 @@ export const authOptions: NextAuthOptions = {
           );
 
           if (userCredential.user) {
+            console.log('Authorize successful for:', userCredential.user.email);
             return {
               id: userCredential.user.uid,
               email: userCredential.user.email,
             };
           }
+          console.log('Authorize failed: No user returned');
           return null;
-        } catch (error) {
-          console.error('Auth error:', error);
-          return null;
+        } catch (error: any) {
+          console.error('Auth error detail:', error);
+          throw new Error(error.message || 'Invalid credentials');
         }
       },
     }),
@@ -58,10 +61,9 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: 'jwt',
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    maxAge: 30 * 24 * 60 * 60,
   },
   secret: process.env.NEXTAUTH_SECRET,
-  debug: process.env.NODE_ENV === 'development',
 };
 
 const handler = NextAuth(authOptions);
