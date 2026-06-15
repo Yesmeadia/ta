@@ -1,5 +1,6 @@
 export interface Registration {
   id?: string;
+  collectionName?: string;
   name: string;
   mobile: string;
   zone: string;
@@ -14,6 +15,7 @@ export interface Registration {
     day2_session2: boolean; // 2:00-4:30
   };
   createdAt: Date | string;
+  displayDate?: string;
 }
 
 export interface FormData {

@@ -66,7 +66,7 @@ export default function AdminDashboard() {
       await fetch('/api/registrations', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, attendance: updatedAttendance })
+        body: JSON.stringify({ id, attendance: updatedAttendance, collectionName: reg.collectionName || 'june2026' })
       });
     } catch (err) {
       console.error("Failed to update attendance", err);
@@ -207,7 +207,6 @@ export default function AdminDashboard() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className={styles.input}
-              style={{ flex: 2, minWidth: '300px' }}
             />
           </div>
 
@@ -230,6 +229,7 @@ export default function AdminDashboard() {
               <option value="Zonal Manager">Zonal Manager</option>
               <option value="Principal">Principal</option>
               <option value="Academic Coordinator">Academic Coordinator</option>
+              <option value="Teacher">Teacher</option>
             </select>
             <input
               type="text"
@@ -270,35 +270,37 @@ export default function AdminDashboard() {
               <tbody>
                 {filteredRegistrations.length === 0 ? (
                   <tr>
-                    <td colSpan={6} style={{ textAlign: 'center', padding: '4rem' }}>
-                      <div style={{ color: '#94a3b8', fontStyle: 'italic' }}>No registrations found matching your criteria</div>
+                    <td colSpan={6} className={styles.noDataContainer}>
+                      <div className={styles.noDataText}>No registrations found matching your criteria</div>
                     </td>
                   </tr>
                 ) : (
                   filteredRegistrations.map((reg, index) => (
                     <tr key={reg.id}>
-                      <td style={{ color: '#64748b', fontWeight: 500 }}>{index + 1}</td>
+                      <td className={styles.rowNumber}>{index + 1}</td>
                       <td>
-                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <div className={styles.nameCol}>
                           <span className={styles.nameCell}>{reg.name}</span>
-                          <span style={{ fontSize: '0.85rem', color: '#64748b' }}>{reg.mobile}</span>
+                          <span className={styles.mobileCell}>{reg.mobile}</span>
                         </div>
                       </td>
                       <td>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                        <div className={styles.roleCol}>
                           <span className={`${styles.badge} ${styles.designation}`}>{reg.designation}</span>
-                          <span style={{ fontSize: '0.85rem', color: '#475569' }}>{reg.institution}</span>
+                          <span className={styles.instText}>{reg.institution}</span>
                         </div>
                       </td>
                       <td>
                         <span className={`${styles.badge} ${styles.zone}`}>{reg.zone}</span>
                       </td>
-                      <td style={{ fontSize: '0.85rem' }}>
-                        {new Date(reg.createdAt).toLocaleDateString('en-IN', {
-                          day: 'numeric', month: 'short', year: 'numeric'
-                        })}
-                        <div style={{ color: '#94a3b8', fontSize: '0.75rem' }}>
-                          {new Date(reg.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                      <td>
+                        <div className={styles.dateCol}>
+                          <span className={styles.displayDateText}>{reg.displayDate || 'June 2026'}</span>
+                          <span className={styles.createdAtText}>
+                            {new Date(reg.createdAt).toLocaleDateString('en-IN', {
+                              day: 'numeric', month: 'short', year: 'numeric'
+                            })}
+                          </span>
                         </div>
                       </td>
                       <td>

@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { collection, addDoc, getDocs, orderBy, query, doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Registration } from '@/types';
+import { getServerSession } from 'next-auth/next';
+import { authOptions } from '@/lib/auth';
+
+const COLLECTIONS = ['june2026', 'reg june 2026'];
 
 export async function POST(request: NextRequest) {
   try {
@@ -29,9 +33,10 @@ export async function POST(request: NextRequest) {
         day2_session2: false,
       },
       createdAt: new Date().toISOString(),
+      displayDate: 'June 2026',
     };
 
-    const docRef = await addDoc(collection(db, 'yesuq'), registration);
+    const docRef = await addDoc(collection(db, 'june2026'), registration);
 
     return NextResponse.json({
       success: true,
@@ -49,16 +54,32 @@ export async function POST(request: NextRequest) {
 
 export async function GET() {
   try {
-    const q = query(collection(db, 'yesuq'), orderBy('createdAt', 'desc'));
-    const querySnapshot = await getDocs(q);
+    const session = await getServerSession(authOptions);
+    if (!session) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
 
     const registrations: Registration[] = [];
-    querySnapshot.forEach((doc) => {
-      registrations.push({
-        id: doc.id,
-        ...doc.data(),
-      } as Registration);
-    });
+
+    for (const collectionName of COLLECTIONS) {
+      const q = query(collection(db, collectionName), orderBy('createdAt', 'desc'));
+      const querySnapshot = await getDocs(q);
+
+      querySnapshot.forEach((snapshot) => {
+        const data = snapshot.data() as Partial<Registration>;
+        registrations.push({
+          id: snapshot.id,
+          collectionName,
+          ...data,
+          displayDate: data.displayDate || 'June 2026',
+        } as Registration);
+      });
+    }
+
+    registrations.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
     return NextResponse.json({ registrations });
   } catch (error) {
@@ -72,8 +93,16 @@ export async function GET() {
 
 export async function PATCH(request: NextRequest) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
-    const { id, attendance } = body;
+    const { id, attendance, collectionName } = body;
 
     if (!id || !attendance) {
       return NextResponse.json(
@@ -82,7 +111,8 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    const docRef = doc(db, 'yesuq', id);
+    const targetCollection = collectionName || 'june2026';
+    const docRef = doc(db, targetCollection, id);
     await updateDoc(docRef, { attendance });
 
     return NextResponse.json({ success: true });

@@ -1,10 +1,14 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Figtree } from 'next/font/google';
 import './globals.scss';
 import AuthProvider from '@/components/AuthProvider';
 import Footer from '@/components/Footer';
 
-const inter = Inter({ subsets: ['latin'] });
+const figtree = Figtree({ 
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-figtree',
+});
 
 export const metadata: Metadata = {
   title: 'Transactional Analysis Event Registration',
@@ -17,8 +21,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${figtree.className} ${figtree.variable}`} suppressHydrationWarning>
         <AuthProvider>
           <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
             <main style={{ flex: 1 }}>{children}</main>

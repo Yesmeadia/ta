@@ -86,7 +86,7 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
             {/* Logo - visible only on mobile */}
             <div className={styles.logoContainer}>
               <img
-                src="/images/w_logo.png"
+                src="/images/b_logo.png"
                 alt="YES Logo"
                 className={styles.logo}
               />
@@ -95,18 +95,18 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
             <h1 className={styles.title}>Transactional Analysis</h1>
             <p className={styles.subtitle}>Two Day Workshop</p>
 
-            <div style={{ margin: '1rem 0', textAlign: 'center', color: '#e2e8f0' }}>
-              <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#60a5fa' }}>01, 02 FEB. 2026</div>
-              <div style={{ fontSize: '0.9rem', marginTop: '0.25rem', letterSpacing: '1px' }}>YES MOUNT, MONGAM</div>
+            <div className={styles.eventDetails}>
+              <div className={styles.eventDate}>17, 18 JUNE. 2026</div>
+              <div className={styles.eventLocation}>YES MOUNT, MONGAM</div>
             </div>
 
-            <div style={{ marginBottom: '2rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <div className={styles.yknotContainer}>
               <img
                 src="/images/Y-KNOT.png"
                 alt="Y-KNOT"
-                style={{ width: '160px', height: 'auto', marginBottom: '0.5rem', filter: 'brightness(0) invert(1)' }}
+                className={styles.yknotLogo}
               />
-              <p style={{ fontSize: '0.75rem', color: '#94a3b8', maxWidth: '320px', margin: '0 auto', lineHeight: '1.4', fontWeight: '500' }}>
+              <p className={styles.yknotText}>
                 Yesians&apos; Keystone in Nurturing Outstanding Teachers
               </p>
             </div>
@@ -180,6 +180,7 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
                   <option value="Zonal Manager">Zonal Manager</option>
                   <option value="Principal">Principal</option>
                   <option value="Academic Coordinator">Academic Coordinator</option>
+                  <option value="Teacher">Teacher</option>
                 </select>
               </div>
 

@@ -31,11 +31,14 @@ export default function LoginPage() {
       const result = await signIn('credentials', {
         email: formData.email,
         password: formData.password,
+        redirect: false,
         callbackUrl: '/admin',
       });
 
       if (result?.error) {
-        setError('Invalid email or password');
+        setError(result.error === 'Configuration' ? 'Authentication is not configured correctly. Please check the secret and environment settings.' : 'Invalid email or password');
+      } else if (result?.ok) {
+        router.push('/admin');
       }
     } catch (err) {
       setError('An error occurred. Please try again.');
